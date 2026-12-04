@@ -74,11 +74,12 @@
         .leaflet-container {
             border-radius: 1rem;
             cursor: crosshair !important;
-            background-color: #0f172a !important; /* Fondo oscuro mientras carga */
+            background-color: #0f172a !important;
         }
     </style>
 </head>
 <body class="bg-slate-950 font-sans text-slate-100 antialiased min-h-full flex flex-col justify-between selection:bg-uingo-blue selection:text-white">
+
     <!-- Header Navbar -->
     <header class="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-30 shadow-lg backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -86,9 +87,10 @@
                 <div class="bg-uingo-blue text-white font-black text-xl px-3 py-1.5 rounded-xl tracking-wider shadow-md group-hover:bg-uingo-bright transition-all flex items-center gap-2">
                     <i class="fa-solid fa-truck-fast"></i> UINGO
                 </div>
-                <span class="text-xs sm:text-sm font-semibold text-slate-400 border-l border-slate-700 pl-3 hidden sm:inline-block">Cotizador UINGO</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-400 border-l border-slate-700 pl-3 hidden sm:inline-block">Cotizador Instantáneo</span>
             </div>
             
+            <!-- Badge si el usuario ya registró sus datos previamente -->
             <div id="userBadge" class="hidden items-center space-x-3 bg-slate-950 py-1.5 px-3.5 rounded-2xl border border-slate-800 shadow-inner">
                 <div class="w-8 h-8 rounded-xl bg-uingo-blue text-white flex items-center justify-center font-bold text-xs shadow-md" id="avatarInitial">
                     U
@@ -98,102 +100,61 @@
                     <p class="text-[10px] text-uingo-cyan font-medium leading-tight mt-0.5" id="badgeType">Particular</p>
                 </div>
                 <div class="flex items-center space-x-1 pl-2 border-l border-slate-800">
-                    <button onclick="switchStep(1)" class="text-slate-400 hover:text-uingo-cyan p-1.5 rounded-lg text-xs transition" title="Editar Perfil">
+                    <button onclick="openContactModal()" class="text-slate-400 hover:text-uingo-cyan p-1.5 rounded-lg text-xs transition" title="Editar Mis Datos">
                         <i class="fa-solid fa-pen"></i>
                     </button>
-                    <button onclick="logoutUser()" class="text-slate-400 hover:text-rose-500 p-1.5 rounded-lg text-xs transition" title="Salir">
+                    <button onclick="logoutUser()" class="text-slate-400 hover:text-rose-500 p-1.5 rounded-lg text-xs transition" title="Borrar Datos Guardados">
                         <i class="fa-solid fa-right-from-bracket"></i>
                     </button>
                 </div>
             </div>
         </div>
     </header>
-    <!-- Stepper Nav (Pasos rápidisimos) -->
-    <div id="stepperNav" class="bg-slate-900/80 border-b border-slate-800 py-2.5 sticky top-16 z-20 backdrop-blur-sm hidden">
-        <div class="max-w-3xl mx-auto px-4 flex justify-between items-center text-xs">
+
+    <!-- Stepper Nav (Anónimo desde el inicio) -->
+    <div id="stepperNav" class="bg-slate-900/80 border-b border-slate-800 py-2.5 sticky top-16 z-20 backdrop-blur-sm">
+        <div class="max-w-2xl mx-auto px-4 flex justify-between items-center text-xs">
             <button onclick="switchStep(1)" id="stepBtn1" class="flex items-center gap-1.5 font-bold text-uingo-cyan">
                 <span class="w-5 h-5 rounded-full bg-uingo-blue text-white flex items-center justify-center text-[10px]">1</span>
-                <span>Perfil</span>
-            </button>
-            <div class="h-0.5 flex-1 mx-2 bg-slate-800"></div>
-            <button onclick="switchStep(2)" id="stepBtn2" class="flex items-center gap-1.5 font-bold text-slate-500">
-                <span class="w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[10px]">2</span>
                 <span>Carga & Vehículo</span>
             </button>
-            <div class="h-0.5 flex-1 mx-2 bg-slate-800"></div>
+            <div class="h-0.5 flex-1 mx-3 bg-slate-800"></div>
+            <button onclick="switchStep(2)" id="stepBtn2" class="flex items-center gap-1.5 font-bold text-slate-500">
+                <span class="w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[10px]">2</span>
+                <span>Ruta y Mapa</span>
+            </button>
+            <div class="h-0.5 flex-1 mx-3 bg-slate-800"></div>
             <button onclick="switchStep(3)" id="stepBtn3" class="flex items-center gap-1.5 font-bold text-slate-500">
                 <span class="w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[10px]">3</span>
-                <span>Ubicaciones</span>
-            </button>
-            <div class="h-0.5 flex-1 mx-2 bg-slate-800"></div>
-            <button onclick="switchStep(4)" id="stepBtn4" class="flex items-center gap-1.5 font-bold text-slate-500">
-                <span class="w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[10px]">4</span>
-                <span>Confirmar</span>
+                <span>Solicitar Servicio</span>
             </button>
         </div>
     </div>
+
     <!-- Container Principal -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-grow">
         
-        <!-- PASO 1: PERFIL / DATOS DEL USUARIO -->
-        <section id="step1" class="step-section max-w-lg mx-auto bg-slate-900 p-6 sm:p-8 rounded-3xl shadow-2xl border border-slate-800">
-            <div class="text-center mb-6">
-                <div class="inline-flex items-center justify-center w-12 h-12 bg-uingo-blue/10 text-uingo-cyan rounded-2xl mb-2 border border-uingo-blue/20">
-                    <i class="fa-solid fa-user-check text-xl"></i>
-                </div>
-                <h2 class="text-xl font-black text-white">Tus Datos de Contacto</h2>
-                <p class="text-slate-400 text-xs mt-1">Completa una sola vez para enviar tus cotizaciones por WhatsApp.</p>
-            </div>
-            
-            <form id="profileForm" onsubmit="saveProfile(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-400 uppercase mb-1.5">Tipo de Cliente *</label>
-                    <div class="grid grid-cols-2 gap-3">
-                        <label class="cursor-pointer border-2 border-slate-800 rounded-xl p-3 flex items-center space-x-2 bg-slate-950/60" id="typeParticularLabel">
-                            <input type="radio" name="userType" value="Particular" checked onclick="updateTypeStyle()" class="text-uingo-blue focus:ring-uingo-cyan">
-                            <span class="text-xs font-bold text-white">Particular</span>
-                        </label>
-                        <label class="cursor-pointer border-2 border-slate-800 rounded-xl p-3 flex items-center space-x-2 bg-slate-950/60" id="typeEmpresaLabel">
-                            <input type="radio" name="userType" value="Empresa" onclick="updateTypeStyle()" class="text-uingo-blue focus:ring-uingo-cyan">
-                            <span class="text-xs font-bold text-white">Empresa / Negocio</span>
-                        </label>
-                    </div>
-                </div>
-                <div>
-                    <label for="fullName" class="block text-xs font-bold text-slate-400 uppercase mb-1">Nombre Completo *</label>
-                    <input type="text" id="fullName" required placeholder="Ej. Juan Pérez" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:ring-2 focus:ring-uingo-cyan text-xs text-white outline-none">
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label for="userEmail" class="block text-xs font-bold text-slate-400 uppercase mb-1">Correo (Opcional)</label>
-                        <input type="email" id="userEmail" placeholder="correo@ejemplo.com" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:ring-2 focus:ring-uingo-cyan text-xs text-white outline-none">
-                    </div>
-                    <div>
-                        <label for="userPhone" class="block text-xs font-bold text-slate-400 uppercase mb-1">WhatsApp / Celular *</label>
-                        <input type="tel" id="userPhone" required placeholder="312 241 6157" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:ring-2 focus:ring-uingo-cyan text-xs text-white outline-none">
-                    </div>
-                </div>
-                <button type="submit" id="btnSaveProfile" class="w-full bg-uingo-blue hover:bg-uingo-bright text-white font-extrabold py-3.5 px-4 rounded-xl shadow-lg transition flex items-center justify-center space-x-2 text-xs mt-2">
-                    <span>Guardar y Cotizar</span>
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </form>
-        </section>
-        <!-- LAYOUT DE COTIZACIÓN (PASOS 2, 3 Y 4 EN GRID) -->
-        <div id="quoteMainGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 hidden">
+        <!-- LAYOUT DE COTIZACIÓN DIRECTA (SIN REGISTRO PREVIO) -->
+        <div id="quoteMainGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             
             <!-- CONTENIDO PRINCIPAL (8 COLS) -->
             <div class="lg:col-span-8 space-y-6">
                 
-                <!-- PASO 2: ¿QUÉ LLEVAS? Y VEHÍCULO -->
-                <section id="step2" class="step-section bg-slate-900 p-5 sm:p-7 rounded-3xl shadow-xl border border-slate-800 space-y-5">
-                    <div class="flex items-center space-x-3 pb-3 border-b border-slate-800">
-                        <span class="w-7 h-7 bg-uingo-blue/20 text-uingo-cyan font-black rounded-lg flex items-center justify-center text-xs">1</span>
-                        <div>
-                            <h3 class="text-base font-extrabold text-white">¿Qué vas a enviar y en qué vehículo?</h3>
-                            <p class="text-xs text-slate-400">Describe tu carga para sugerir o confirmar la unidad perfecta.</p>
+                <!-- PASO 1: ¿QUÉ LLEVAS? Y VEHÍCULO -->
+                <section id="step1" class="step-section bg-slate-900 p-5 sm:p-7 rounded-3xl shadow-xl border border-slate-800 space-y-5">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-7 h-7 bg-uingo-blue/20 text-uingo-cyan font-black rounded-lg flex items-center justify-center text-xs">1</span>
+                            <div>
+                                <h3 class="text-base font-extrabold text-white">¿Qué vas a enviar y en qué vehículo?</h3>
+                                <p class="text-xs text-slate-400">Cotiza al instante y sin registro previo.</p>
+                            </div>
                         </div>
+                        <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
+                            <i class="fa-solid fa-shield-halved"></i> Cotización anónima
+                        </span>
                     </div>
+
                     <!-- CAMPO OBLIGATORIO: DETALLE DE LO QUE SE LLEVA -->
                     <div>
                         <label for="cargoDetails" class="block text-xs font-bold text-uingo-cyan uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
@@ -201,6 +162,7 @@
                         </label>
                         <textarea id="cargoDetails" rows="2" placeholder="Ej. Una lavadora, 3 cajas de libros y 1 refrigerador..." oninput="calculateQuote()" class="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 focus:ring-2 focus:ring-uingo-cyan text-xs text-white outline-none shadow-inner resize-none"></textarea>
                     </div>
+
                     <!-- SELECCIÓN DE VEHÍCULOS -->
                     <div>
                         <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5">Selecciona el tipo de Vehículo *</label>
@@ -219,6 +181,7 @@
                                     <span class="text-sm font-black text-uingo-cyan">$56 MXN</span>
                                 </div>
                             </div>
+
                             <div onclick="selectVehicle('carro')" id="card-carro" class="vehicle-card cursor-pointer border-2 border-slate-800 bg-slate-950/40 rounded-2xl p-4 flex flex-col justify-between hover:border-uingo-cyan">
                                 <div>
                                     <div class="flex justify-between items-center mb-1.5">
@@ -233,6 +196,7 @@
                                     <span class="text-sm font-black text-uingo-cyan">$86 MXN</span>
                                 </div>
                             </div>
+
                             <div onclick="selectVehicle('camioneta')" id="card-camioneta" class="vehicle-card cursor-pointer border-2 border-slate-800 bg-slate-950/40 rounded-2xl p-4 flex flex-col justify-between hover:border-uingo-cyan">
                                 <div>
                                     <div class="flex justify-between items-center mb-1.5">
@@ -247,6 +211,7 @@
                                     <span class="text-sm font-black text-uingo-bright">Desde $213 MXN</span>
                                 </div>
                             </div>
+
                             <div onclick="selectVehicle('camion')" id="card-camion" class="vehicle-card cursor-pointer border-2 border-slate-800 bg-slate-950/40 rounded-2xl p-4 flex flex-col justify-between hover:border-uingo-cyan">
                                 <div>
                                     <div class="flex justify-between items-center mb-1.5">
@@ -263,6 +228,7 @@
                             </div>
                         </div>
                     </div>
+
                     <!-- MODALIDADES CONDICIONALES PARA CAMIONETA/CAMIÓN -->
                     <div id="truckOptionsBlock" class="hidden space-y-4 pt-3 border-t border-slate-800">
                         <label class="block text-xs font-bold text-slate-300 uppercase">Modalidad del Servicio *</label>
@@ -276,18 +242,20 @@
                                 <span class="block text-[10px] text-slate-400">Renta por horas/bloques</span>
                             </button>
                         </div>
+
                         <!-- Tiempo Local -->
                         <div id="localTimeBlock" class="hidden bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
                             <label for="timeBlocksSelect" class="block text-xs font-bold text-slate-400">Duración solicitada:</label>
                             <select id="timeBlocksSelect" onchange="calculateQuote()" class="w-full p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white outline-none">
                             </select>
                         </div>
+
                         <!-- Foráneo Modalidad -->
                         <div id="foraneoOptionsBlock" class="hidden space-y-3">
                             <div class="grid grid-cols-2 gap-3">
                                 <button type="button" onclick="selectServiceType('regular')" id="type-regular" class="p-3 rounded-xl border border-slate-800 text-left bg-slate-950/60 hover:border-uingo-cyan">
                                     <span class="block text-xs font-bold text-white">Regular (Programado)</span>
-                                    <span class="block text-[10px] text-slate-400">Reservacion anticipada, min. 3 hrs antes</span>
+                                    <span class="block text-[10px] text-slate-400">Reservación anticipada, mín. 3 hrs antes</span>
                                 </button>
                                 <button type="button" onclick="selectServiceType('prioritario')" id="type-prioritario" class="p-3 rounded-xl border border-slate-800 text-left bg-slate-950/60 hover:border-uingo-cyan">
                                     <span class="block text-xs font-bold text-white">Prioritario (Inmediato)</span>
@@ -307,6 +275,7 @@
                                 </div>
                             </div>
                         </div>
+
                         <!-- Cargadores -->
                         <div id="helpersBlock" class="hidden bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center">
                             <div>
@@ -320,15 +289,17 @@
                             </div>
                         </div>
                     </div>
+
                     <div class="flex justify-end pt-2">
-                        <button type="button" onclick="switchStep(3)" class="bg-uingo-blue hover:bg-uingo-bright text-white font-extrabold py-3 px-5 rounded-xl shadow-md transition text-xs flex items-center gap-1.5">
+                        <button type="button" onclick="switchStep(2)" class="bg-uingo-blue hover:bg-uingo-bright text-white font-extrabold py-3 px-5 rounded-xl shadow-md transition text-xs flex items-center gap-1.5">
                             <span>Siguiente: Indicar Direcciones</span>
                             <i class="fa-solid fa-chevron-right text-[10px]"></i>
                         </button>
                     </div>
                 </section>
-                <!-- PASO 3: UBICACIONES Y MAPA MULTIMODAL -->
-                <section id="step3" class="step-section bg-slate-900 p-5 sm:p-7 rounded-3xl shadow-xl border border-slate-800 space-y-4">
+
+                <!-- PASO 2: UBICACIONES Y MAPA MULTIMODAL -->
+                <section id="step2" class="step-section hidden bg-slate-900 p-5 sm:p-7 rounded-3xl shadow-xl border border-slate-800 space-y-4">
                     <div class="flex justify-between items-center pb-3 border-b border-slate-800">
                         <div class="flex items-center space-x-3">
                             <span class="w-7 h-7 bg-uingo-blue/20 text-uingo-cyan font-black rounded-lg flex items-center justify-center text-xs">2</span>
@@ -337,11 +308,12 @@
                                 <p class="text-xs text-slate-400">Busca la dirección o toca directo en el mapa para fijar el punto.</p>
                             </div>
                         </div>
-                        <button type="button" onclick="switchStep(2)" class="text-xs text-slate-400 hover:text-white">
+                        <button type="button" onclick="switchStep(1)" class="text-xs text-slate-400 hover:text-white">
                             <i class="fa-solid fa-arrow-left"></i> Volver
                         </button>
                     </div>
-                    <!-- Inputs de Dirección con autocompletado y botones GPS -->
+
+                    <!-- Inputs de Dirección con autocompletado optimizado -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="relative">
                             <div class="flex justify-between items-center mb-1">
@@ -352,10 +324,11 @@
                             </div>
                             <div class="relative">
                                 <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-emerald-400"><i class="fa-solid fa-location-dot text-xs"></i></span>
-                                <input type="text" id="originInput" autocomplete="off" placeholder="Dirección o referencia..." oninput="searchAddressSuggestions(this.value, 'origin')" class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white outline-none focus:ring-2 focus:ring-uingo-cyan">
+                                <input type="text" id="originInput" autocomplete="off" placeholder="Escribe calle/colonia o toca el mapa..." oninput="searchAddressSuggestions(this.value, 'origin')" class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white outline-none focus:ring-2 focus:ring-uingo-cyan">
                             </div>
                             <div id="originSuggestions" class="absolute left-0 right-0 z-50 mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl max-h-48 overflow-y-auto hidden"></div>
                         </div>
+
                         <div class="relative">
                             <div class="flex justify-between items-center mb-1">
                                 <label for="destinationInput" class="text-[11px] font-bold text-slate-300 uppercase">Destino (Punto B)</label>
@@ -365,47 +338,52 @@
                             </div>
                             <div class="relative">
                                 <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-rose-400"><i class="fa-solid fa-flag-checkered text-xs"></i></span>
-                                <input type="text" id="destinationInput" autocomplete="off" placeholder="Dirección o referencia..." oninput="searchAddressSuggestions(this.value, 'destination')" class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white outline-none focus:ring-2 focus:ring-uingo-cyan">
+                                <input type="text" id="destinationInput" autocomplete="off" placeholder="Escribe calle/colonia o toca el mapa..." oninput="searchAddressSuggestions(this.value, 'destination')" class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white outline-none focus:ring-2 focus:ring-uingo-cyan">
                             </div>
                             <div id="destinationSuggestions" class="absolute left-0 right-0 z-50 mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl max-h-48 overflow-y-auto hidden"></div>
                         </div>
                     </div>
+
                     <!-- Instrucción para marcar en mapa -->
-                    <div class="bg-uingo-blue/10 border border-uingo-blue/20 p-2.5 rounded-xl text-[11px] text-uingo-cyan flex items-center justify-between">
-                        <span><i class="fa-solid fa-hand-pointer mr-1"></i> Tip: También puedes dar un clic en el mapa para poner los puntos.</span>
+                    <div class="bg-uingo-blue/10 border border-uingo-blue/20 p-2.5 rounded-xl text-[11px] text-uingo-cyan flex flex-wrap gap-2 items-center justify-between">
+                        <span><i class="fa-solid fa-hand-pointer mr-1"></i> Tip: Toca directo en el mapa para poner los puntos.</span>
                         <div class="flex gap-2">
                             <button type="button" onclick="setPinMode('origin')" id="btnPinOrigin" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40 text-[10px]">Poner Origen</button>
                             <button type="button" onclick="setPinMode('destination')" id="btnPinDest" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold border border-rose-500/40 text-[10px]">Poner Destino</button>
                         </div>
                     </div>
-                    <!-- Mapa Leaflet CORREGIDO -->
+
+                    <!-- Mapa Leaflet -->
                     <div class="relative">
                         <div id="uingoMap" class="w-full h-64 rounded-2xl border border-slate-800 shadow-inner"></div>
                     </div>
+
                     <!-- Control de Distancia manual de respaldo -->
                     <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
                         <div>
                             <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
                                 <i class="fa-solid fa-route text-uingo-cyan"></i> Distancia Calculada:
                             </span>
-                            <span class="text-[10px] text-slate-500 block">Ajusta manualmente si lo requieres</span>
+                            <span id="routeSourceNotice" class="text-[10px] text-slate-500 block">Ajusta manualmente si lo requieres</span>
                         </div>
                         <div class="flex items-center gap-2">
                             <input type="range" id="distanceRange" min="1" max="300" value="5" oninput="calculateQuote()" class="w-24 sm:w-36 h-1.5 bg-slate-800 rounded appearance-none cursor-pointer accent-uingo-cyan">
                             <span class="text-sm font-black text-uingo-cyan w-12 text-right"><span id="distanceValue">5</span> km</span>
                         </div>
                     </div>
+
                     <div class="flex justify-between pt-2">
-                        <button type="button" onclick="switchStep(2)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2.5 px-4 rounded-xl text-xs">
+                        <button type="button" onclick="switchStep(1)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2.5 px-4 rounded-xl text-xs">
                             Atrás
                         </button>
-                        <button type="button" onclick="switchStep(4)" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2.5 px-5 rounded-xl shadow-lg transition text-xs flex items-center gap-1">
-                            <span>Ver Resumen Ticket</span>
-                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        <button type="button" onclick="handleRequestButtonClick()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2.5 px-5 rounded-xl shadow-lg transition text-xs flex items-center gap-1.5">
+                            <i class="fa-brands fa-whatsapp text-sm"></i>
+                            <span>Confirmar y Pedir Servicio</span>
                         </button>
                     </div>
                 </section>
             </div>
+
             <!-- TICKET RESUMEN DERECHA (4 COLS) -->
             <div class="lg:col-span-4">
                 <div class="bg-slate-900 p-5 rounded-3xl shadow-2xl border border-slate-800 sticky top-24 space-y-4">
@@ -418,12 +396,16 @@
                             <i class="fa-solid fa-receipt"></i>
                         </div>
                     </div>
-                    <!-- Datos cliente -->
+
+                    <!-- Datos carga y cliente (si ya existe) -->
                     <div class="text-[11px] text-slate-400 space-y-1 bg-slate-950 p-3 rounded-xl border border-slate-800">
-                        <p><strong class="text-slate-300">Cliente:</strong> <span id="summaryCustomerName" class="text-white">-</span></p>
-                        <p><strong class="text-slate-300">Tipo:</strong> <span id="summaryCustomerType" class="text-uingo-cyan">-</span></p>
+                        <div id="summaryUserRow" class="hidden space-y-1 pb-1.5 mb-1.5 border-b border-slate-800/80">
+                            <p><strong class="text-slate-300">Cliente:</strong> <span id="summaryCustomerName" class="text-white">-</span></p>
+                            <p><strong class="text-slate-300">Tipo:</strong> <span id="summaryCustomerType" class="text-uingo-cyan">-</span></p>
+                        </div>
                         <p><strong class="text-slate-300">Carga:</strong> <span id="summaryCargoText" class="text-amber-300 italic">Sin especificar</span></p>
                     </div>
+
                     <!-- Desglose Precios -->
                     <div class="py-1 space-y-2 text-xs">
                         <div class="flex justify-between text-slate-400">
@@ -451,23 +433,79 @@
                             <span class="font-semibold text-white" id="summaryHelpersPrice">$0.00</span>
                         </div>
                         <div class="pt-3 border-t border-slate-800 flex justify-between items-baseline">
-                            <span class="text-xs font-black text-white uppercase">Total Estimado (sin iva):</span>
+                            <span class="text-xs font-black text-white uppercase">Total Estimado (sin IVA):</span>
                             <span class="text-xl font-black text-uingo-cyan" id="summaryTotalPrice">$56.00 MXN</span>
                         </div>
                     </div>
-                    <!-- Botón directo WhatsApp -->
-                    <button type="button" onclick="requestQuote()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3 px-4 rounded-xl shadow-lg transition flex items-center justify-center space-x-2 text-xs">
+
+                    <!-- Botón directo WhatsApp (abre registro si no hay datos o guarda y manda directo) -->
+                    <button type="button" id="btnRequestQuote" onclick="handleRequestButtonClick()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 px-4 rounded-xl shadow-lg transition flex items-center justify-center space-x-2 text-xs">
                         <i class="fa-brands fa-whatsapp text-base"></i>
                         <span>Pedir Servicio por WhatsApp</span>
                     </button>
                     <button type="button" onclick="resetCalculator()" class="w-full bg-slate-950 hover:bg-slate-800 text-slate-400 font-bold py-2 px-3 rounded-lg border border-slate-800 transition text-[10px] flex items-center justify-center gap-1">
                         <i class="fa-solid fa-rotate-left"></i>
-                        <span>Reiniciar Formulario</span>
+                        <span>Reiniciar Cotizador</span>
                     </button>
                 </div>
             </div>
         </div>
     </main>
+
+    <!-- MODAL DE CONTACTO AL SOLICITAR EL SERVICIO (SOLO SE PIDE AQUÍ) -->
+    <div id="contactModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200">
+        <div class="bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-800 relative">
+            <button type="button" onclick="closeContactModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white text-sm">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center mb-5">
+                <div class="inline-flex items-center justify-center w-11 h-11 bg-emerald-500/10 text-emerald-400 rounded-2xl mb-2 border border-emerald-500/20">
+                    <i class="fa-brands fa-whatsapp text-xl"></i>
+                </div>
+                <h2 class="text-lg font-black text-white">¿A nombre de quién solicitamos?</h2>
+                <p class="text-slate-400 text-xs mt-1">Ingresa tus datos para registrar tu cotización y enviarla al instante por WhatsApp.</p>
+            </div>
+            
+            <form id="profileForm" onsubmit="saveAndSubmitOrder(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1.5">Tipo de Cliente *</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="cursor-pointer border-2 border-uingo-blue rounded-xl p-2.5 flex items-center space-x-2 bg-slate-950/60" id="typeParticularLabel">
+                            <input type="radio" name="userType" value="Particular" checked onclick="updateTypeStyle()" class="text-uingo-blue focus:ring-uingo-cyan">
+                            <span class="text-xs font-bold text-white">Particular</span>
+                        </label>
+                        <label class="cursor-pointer border-2 border-slate-800 rounded-xl p-2.5 flex items-center space-x-2 bg-slate-950/60" id="typeEmpresaLabel">
+                            <input type="radio" name="userType" value="Empresa" onclick="updateTypeStyle()" class="text-uingo-blue focus:ring-uingo-cyan">
+                            <span class="text-xs font-bold text-white">Empresa / Negocio</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="fullName" class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Nombre Completo *</label>
+                    <input type="text" id="fullName" required placeholder="Ej. Juan Pérez" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:ring-2 focus:ring-uingo-cyan text-xs text-white outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="userPhone" class="block text-[11px] font-bold text-slate-400 uppercase mb-1">WhatsApp / Celular (10 dígitos) *</label>
+                        <input type="tel" id="userPhone" required placeholder="312 241 6157" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:ring-2 focus:ring-uingo-cyan text-xs text-white outline-none">
+                    </div>
+                    <div>
+                        <label for="userEmail" class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Correo (Opcional)</label>
+                        <input type="email" id="userEmail" placeholder="correo@ejemplo.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:ring-2 focus:ring-uingo-cyan text-xs text-white outline-none">
+                    </div>
+                </div>
+
+                <button type="submit" id="btnSubmitOrder" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 px-4 rounded-xl shadow-lg transition flex items-center justify-center space-x-2 text-xs mt-2">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>Guardar y Abrir WhatsApp</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- Modal de Alerta Sencillo -->
     <div id="messageModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-200">
         <div class="bg-slate-900 rounded-2xl max-w-xs w-full p-5 shadow-2xl border border-slate-800 text-center" id="modalBox">
@@ -479,13 +517,15 @@
             <button onclick="closeModal()" class="w-full bg-uingo-blue hover:bg-uingo-bright text-white font-bold py-2 rounded-xl text-xs">Entendido</button>
         </div>
     </div>
+
     <!-- Footer -->
     <footer class="bg-slate-900 border-t border-slate-800 py-4 mt-6 text-center text-[10px] text-slate-500">
         <div class="max-w-7xl mx-auto px-4">
-            <p>© 2026 UINGO Logística & Fletes. Colima, México.</p>
+            <p>© 2026 UINGO Logística & Fletes. Colima, México. • Uso anónimo en cotización.</p>
         </div>
     </footer>
-    <!-- LÓGICA JAVASCRIPT REESTRUCTURADA Y ROBUSTA -->
+
+    <!-- LÓGICA JAVASCRIPT -->
     <script>
         // ESTADO GLOBAL DE LA APP
         let currentUser = null;
@@ -495,15 +535,21 @@
         let extraHelpers = 0;
         let selectedDate = null;
         let selectedTime = null;
+        let latestCalculatedTotal = 56;
+
         // Geolocalización y Pines de Mapa
         let selectedOriginCoords = null;
         let selectedDestCoords = null;
-        let pinMode = null; // 'origin' o 'destination'
+        let pinMode = null;
         let map = null;
         let markerOrigin = null;
         let markerDest = null;
         let routeLayer = null;
+
+        // Control de peticiones y caché para Nominatim (evita bloqueos por política de uso)
         let searchTimeout = null;
+        let searchAbortController = null;
+        const nominatimCache = new Map();
 
         // TARIFAS OFICIALES DE UINGO
         const fleetRules = {
@@ -531,12 +577,15 @@
             setupMinDate();
             const savedProfile = localStorage.getItem('uingo_user_profile');
             if (savedProfile) {
-                currentUser = JSON.parse(savedProfile);
-                displayUserBadge();
-                switchStep(2);
-            } else {
-                switchStep(1);
+                try {
+                    currentUser = JSON.parse(savedProfile);
+                    displayUserBadge();
+                } catch (e) {
+                    localStorage.removeItem('uingo_user_profile');
+                }
             }
+            // Siempre inicia directo en el cotizador (Paso 1) sin bloquear con registro
+            switchStep(1);
             selectVehicle('moto');
         };
 
@@ -552,15 +601,12 @@
         }
 
         function switchStep(stepNum) {
-            if (stepNum > 1 && !currentUser) {
-                showMessage('Datos Requeridos', 'Guarda tus datos de perfil para continuar.', 'error');
+            if (stepNum === 3) {
+                handleRequestButtonClick();
                 return;
             }
-            document.getElementById('step1').classList.add('hidden');
-            document.getElementById('quoteMainGrid').classList.add('hidden');
-            document.getElementById('stepperNav').classList.remove('hidden');
 
-            for(let i=1; i<=4; i++) {
+            for (let i = 1; i <= 3; i++) {
                 const btn = document.getElementById(`stepBtn${i}`);
                 if (btn) {
                     if (i === stepNum) {
@@ -573,68 +619,23 @@
                 }
             }
 
-            if (stepNum === 1) {
-                document.getElementById('stepperNav').classList.add('hidden');
-                document.getElementById('step1').classList.remove('hidden');
-            } else {
-                document.getElementById('quoteMainGrid').classList.remove('hidden');
-                document.getElementById('step2').classList.toggle('hidden', stepNum !== 2);
-                document.getElementById('step3').classList.toggle('hidden', stepNum !== 3);
-                
-                // REDIBUJAR MAPA CORRECTAMENTE AL ENTRAR AL PASO 3
-                if (stepNum === 3) {
-                    setTimeout(() => {
-                        initMap();
-                        if (map) {
-                            map.invalidateSize();
-                        }
-                    }, 200);
-                }
+            document.getElementById('step1').classList.toggle('hidden', stepNum !== 1);
+            document.getElementById('step2').classList.toggle('hidden', stepNum !== 2);
+            
+            if (stepNum === 2) {
+                setTimeout(() => {
+                    initMap();
+                    if (map) map.invalidateSize();
+                }, 150);
             }
         }
 
         function updateTypeStyle() {
             const isParticular = document.querySelector('input[name="userType"][value="Particular"]').checked;
             document.getElementById('typeParticularLabel').classList.toggle('border-uingo-blue', isParticular);
+            document.getElementById('typeParticularLabel').classList.toggle('border-slate-800', !isParticular);
             document.getElementById('typeEmpresaLabel').classList.toggle('border-uingo-blue', !isParticular);
-        }
-
-        async function saveProfile(e) {
-            e.preventDefault();
-            const btn = document.getElementById('btnSaveProfile');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
-            try {
-                const name = document.getElementById('fullName').value.trim();
-                const email = document.getElementById('userEmail').value.trim();
-                const phone = document.getElementById('userPhone').value.trim();
-                const userType = document.querySelector('input[name="userType"]:checked').value;
-                
-                const { error } = await _supabase
-                    .from('clientes')
-                    .insert([{ nombre: name, email: email || null, telefono: phone, tipo: userType }]);
-                    
-                if (error) {
-                    console.error('Error detallado de Supabase:', error);
-                    showMessage('Error de Base de Datos', error.message, 'error');
-                    btn.disabled = false;
-                    btn.innerHTML = '<span>Guardar y Cotizar</span> <i class="fa-solid fa-arrow-right"></i>';
-                    return; // Detiene el flujo para que no avance si falló
-                }
-                
-                const userData = { name, email: email || 'No especificado', phone, userType };
-                localStorage.setItem('uingo_user_profile', JSON.stringify(userData));
-                currentUser = userData;
-                displayUserBadge();
-                switchStep(2);
-                showMessage('¡Bienvenido!', 'Perfil guardado en Supabase con éxito.', 'success');
-            } catch (err) {
-                console.error('Save profile error:', err);
-                showMessage('Error', 'Ocurrió un error inesperado al conectar con Supabase.', 'error');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<span>Guardar y Cotizar</span> <i class="fa-solid fa-arrow-right"></i>';
-            }
+            document.getElementById('typeEmpresaLabel').classList.toggle('border-slate-800', isParticular);
         }
 
         function displayUserBadge() {
@@ -642,13 +643,19 @@
             document.getElementById('badgeName').innerText = currentUser.name;
             document.getElementById('badgeType').innerText = currentUser.userType;
             document.getElementById('avatarInitial').innerText = currentUser.name.charAt(0).toUpperCase();
+            
             document.getElementById('summaryCustomerName').innerText = currentUser.name;
             document.getElementById('summaryCustomerType').innerText = currentUser.userType;
+            document.getElementById('summaryUserRow').classList.remove('hidden');
+
             document.getElementById('userBadge').classList.remove('hidden');
             document.getElementById('userBadge').classList.add('flex');
+
             document.getElementById('fullName').value = currentUser.name;
             document.getElementById('userEmail').value = currentUser.email !== 'No especificado' ? currentUser.email : '';
             document.getElementById('userPhone').value = currentUser.phone;
+            const radio = document.querySelector(`input[name="userType"][value="${currentUser.userType}"]`);
+            if (radio) radio.checked = true;
             updateTypeStyle();
         }
 
@@ -656,8 +663,191 @@
             localStorage.removeItem('uingo_user_profile');
             currentUser = null;
             document.getElementById('userBadge').classList.add('hidden');
+            document.getElementById('userBadge').classList.remove('flex');
+            document.getElementById('summaryUserRow').classList.add('hidden');
             document.getElementById('profileForm').reset();
-            switchStep(1);
+            updateTypeStyle();
+            showMessage('Datos Borrados', 'Se eliminaron tus datos guardados de este navegador.', 'success');
+        }
+
+        // Normaliza el teléfono a sus últimos 10 dígitos para evitar duplicados por +52 o espacios
+        function normalizePhone(rawPhone) {
+            const digits = rawPhone.replace(/\D/g, '');
+            return digits.length > 10 ? digits.slice(-10) : digits;
+        }
+
+        function validateQuoteBeforeRequest() {
+            const cargo = document.getElementById('cargoDetails').value.trim();
+            if (!cargo) {
+                showMessage('Detalla tu Carga', 'Escribe qué vas a llevar antes de solicitar el servicio.', 'error');
+                switchStep(1);
+                document.getElementById('cargoDetails').focus();
+                return false;
+            }
+            if ((selectedVehicle === 'camioneta' || selectedVehicle === 'camion') && !selectedCoverage) {
+                showMessage('Selecciona Modalidad', 'Elige si el servicio es Por Ruta o Local por Tiempo.', 'error');
+                switchStep(1);
+                return false;
+            }
+            if (selectedCoverage === 'foraneo' && !selectedServiceType) {
+                showMessage('Tipo de Servicio', 'Elige si tu flete es Regular o Prioritario.', 'error');
+                switchStep(1);
+                return false;
+            }
+            return true;
+        }
+
+        // Al pulsar "Pedir Servicio por WhatsApp"
+        function handleRequestButtonClick() {
+            if (!validateQuoteBeforeRequest()) return;
+
+            if (currentUser && currentUser.phone) {
+                // Si ya tenemos sus datos en localStorage, abrimos el modal prellenado para confirmar o guardar directo
+                openContactModal();
+            } else {
+                openContactModal();
+            }
+        }
+
+        function openContactModal() {
+            const modal = document.getElementById('contactModal');
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 10);
+        }
+
+        function closeContactModal() {
+            const modal = document.getElementById('contactModal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        }
+
+        // GUARDA EN SUPABASE (UPSERT CLIENTE + INSERT COTIZACIÓN) Y ABRE WHATSAPP
+        async function saveAndSubmitOrder(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmitOrder');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Registrando pedido...';
+
+            const name = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('userEmail').value.trim();
+            const rawPhone = document.getElementById('userPhone').value.trim();
+            const cleanPhone = normalizePhone(rawPhone);
+            const userType = document.querySelector('input[name="userType"]:checked').value;
+
+            if (cleanPhone.length < 10) {
+                showMessage('Teléfono Inválido', 'Ingresa un número de WhatsApp válido de 10 dígitos.', 'error');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-brands fa-whatsapp text-base"></i> <span>Guardar y Abrir WhatsApp</span>';
+                return;
+            }
+
+            try {
+                // 1. UPSERT EN 'clientes' POR TELÉFONO (Evita duplicados)
+                const { error: clientError } = await _supabase
+                    .from('clientes')
+                    .upsert(
+                        { 
+                            nombre: name, 
+                            email: email || null, 
+                            telefono: cleanPhone, 
+                            tipo: userType 
+                        },
+                        { onConflict: 'telefono' }
+                    );
+
+                if (clientError) {
+                    console.error('Error upsert cliente:', clientError);
+                    throw new Error(`No se pudo registrar el cliente: ${clientError.message}`);
+                }
+
+                // 2. PREPARAR DATOS DE LA COTIZACIÓN PARA GUARDAR HISTORIAL Y DEMANDA
+                const cargo = document.getElementById('cargoDetails').value.trim();
+                const origin = document.getElementById('originInput').value.trim() || 'No especificado';
+                const destination = document.getElementById('destinationInput').value.trim() || 'No especificado';
+                const distance = parseFloat(document.getElementById('distanceRange').value) || 0;
+                const rule = fleetRules[selectedVehicle];
+                const blocks = parseInt(document.getElementById('timeBlocksSelect').value) || 1;
+
+                let modalidadTexto = 'Ruta estándar';
+                if (selectedVehicle === 'camioneta' || selectedVehicle === 'camion') {
+                    modalidadTexto = selectedCoverage === 'local' 
+                        ? `Local por tiempo (${blocks * 30} min)` 
+                        : 'Local o Foráneo por ruta';
+                }
+
+                const quotePayload = {
+                    cliente_telefono: cleanPhone,
+                    cliente_nombre: name,
+                    cliente_tipo: userType,
+                    carga: cargo,
+                    vehiculo: rule.name,
+                    modalidad: modalidadTexto,
+                    tipo_servicio: selectedServiceType || 'estandar',
+                    fecha_programada: selectedDate || null,
+                    hora_programada: selectedTime || null,
+                    origen: origin,
+                    destino: destination,
+                    distancia_km: distance,
+                    cargadores: extraHelpers,
+                    total_estimado: Number(latestCalculatedTotal.toFixed(2)),
+                    estado: 'solicitado_whatsapp'
+                };
+
+                // 3. INSERTAR EN 'cotizaciones'
+                const { error: quoteError } = await _supabase
+                    .from('cotizaciones')
+                    .insert([quotePayload]);
+
+                if (quoteError) {
+                    console.error('Error insert cotización:', quoteError);
+                    throw new Error(`No se pudo guardar la cotización: ${quoteError.message}`);
+                }
+
+                // 4. GUARDAR PERFIL EN LOCALSTORAGE Y ACTUALIZAR UI
+                const userData = { name, email: email || 'No especificado', phone: cleanPhone, userType };
+                localStorage.setItem('uingo_user_profile', JSON.stringify(userData));
+                currentUser = userData;
+                displayUserBadge();
+                closeContactModal();
+
+                // 5. ABRIR WHATSAPP CON EL RESUMEN COMPLETO
+                openWhatsAppWithQuote(userData, quotePayload);
+
+            } catch (err) {
+                console.error('Error al procesar solicitud:', err);
+                showMessage('Error al Guardar', err.message || 'Verifica tu conexión e inténtalo de nuevo.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-brands fa-whatsapp text-base"></i> <span>Guardar y Abrir WhatsApp</span>';
+            }
+        }
+
+        function openWhatsAppWithQuote(user, quote) {
+            const totalText = document.getElementById('summaryTotalPrice').innerText;
+            let message = `¡Hola UINGO! Soy *${user.name}* (${user.userType}). Solicito un servicio con esta cotización:%0A%0A` +
+                `📦 *Carga:* ${quote.carga}%0A` +
+                `🚚 *Vehículo:* ${quote.vehiculo}%0A` +
+                `📍 *Origen:* ${quote.origen}%0A` +
+                `🏁 *Destino:* ${quote.destino}%0A` +
+                `🛣️ *Distancia:* ${quote.distancia_km} km%0A`;
+                
+            if (selectedVehicle === 'camioneta' || selectedVehicle === 'camion') {
+                message += `⏱️ *Modalidad:* ${quote.modalidad}%0A`;
+                if (selectedCoverage === 'foraneo' && selectedServiceType) {
+                    message += `⚡ *Servicio:* ${selectedServiceType.toUpperCase()}%0A`;
+                    if (selectedServiceType === 'regular' && selectedDate && selectedTime) {
+                        message += `📅 *Programado:* ${selectedDate} a las ${selectedTime}%0A`;
+                    }
+                }
+            }
+            if (quote.cargadores > 0) {
+                message += `👥 *Cargadores extras:* ${quote.cargadores}%0A`;
+            }
+            message += `💰 *Total Estimado (sin IVA):* ${totalText}%0A%0A` +
+                `📱 *Teléfono:* ${user.phone}`;
+                
+            const url = `https://wa.me/523122416157?text=${message}`;
+            window.open(url, '_blank');
         }
 
         function selectVehicle(type) {
@@ -680,6 +870,8 @@
                 localBlock.classList.add('hidden');
                 foraneoBlock.classList.add('hidden');
                 helpersBlock.classList.add('hidden');
+                document.getElementById('cov-local').classList.remove('border-uingo-blue');
+                document.getElementById('cov-foraneo').classList.remove('border-uingo-blue');
             } else {
                 truckBlock.classList.add('hidden');
             }
@@ -693,6 +885,8 @@
             document.getElementById('helpersCount').innerText = '0';
             document.getElementById('cov-local').classList.toggle('border-uingo-blue', cov === 'local');
             document.getElementById('cov-foraneo').classList.toggle('border-uingo-blue', cov === 'foraneo');
+            document.getElementById('type-regular').classList.remove('border-uingo-cyan');
+            document.getElementById('type-prioritario').classList.remove('border-uingo-cyan');
             
             const localBlock = document.getElementById('localTimeBlock');
             const foraneoBlock = document.getElementById('foraneoOptionsBlock');
@@ -845,54 +1039,19 @@
                 } else {
                     helpRow.classList.add('hidden');
                 }
+            } else {
+                // Camioneta/Camión sin modalidad aún seleccionada: mostrar tarifa base referencial
+                basePrice = rule.localRatePer30Min;
+                document.getElementById('summaryBaseLabel').innerText = 'Tarifa inicial desde:';
+                covRow.classList.add('hidden');
+                servRow.classList.add('hidden');
+                distRow.classList.add('hidden');
+                helpRow.classList.add('hidden');
             }
-            document.getElementById('summaryBasePrice').innerText = `$${basePrice.toFixed(2)} MXN`;
-            const total = basePrice + serviceFee + extraPrice + helpersPrice;
-            document.getElementById('summaryTotalPrice').innerText = `$${total.toFixed(2)} MXN`;
-        }
 
-        function requestQuote() {
-            if (!currentUser) {
-                showMessage('Requerido', 'Registra tus datos primero.', 'error');
-                switchStep(1);
-                return;
-            }
-            const cargo = document.getElementById('cargoDetails').value.trim();
-            if (!cargo) {
-                showMessage('Detalla tu Carga', 'Escribe qué vas a llevar antes de continuar.', 'error');
-                switchStep(2);
-                document.getElementById('cargoDetails').focus();
-                return;
-            }
-            const origin = document.getElementById('originInput').value.trim() || 'No especificado (vía mapa)';
-            const destination = document.getElementById('destinationInput').value.trim() || 'No especificado (vía mapa)';
-            const distance = document.getElementById('distanceRange').value;
-            const rule = fleetRules[selectedVehicle];
-            const totalText = document.getElementById('summaryTotalPrice').innerText;
-            
-            let message = `¡Hola UINGO!  Soy *${currentUser.name}* (${currentUser.userType}). Necesito cotizar un envío:%0A%0A` +
-                ` *Carga:* ${cargo}%0A` +
-                ` *Vehículo:* ${rule.name}%0A` +
-                ` *Origen:* ${origin}%0A` +
-                ` *Destino:* ${destination}%0A` +
-                ` *Distancia:* ${distance} km%0A`;
-                
-            if (selectedVehicle === 'camioneta' || selectedVehicle === 'camion') {
-                if (selectedCoverage === 'local') {
-                    const blocks = parseInt(document.getElementById('timeBlocksSelect').value) || 1;
-                    message += `⏱️ *Modalidad:* Local (${blocks * 30} min)%0A`;
-                } else if (selectedServiceType) {
-                    message += `⚡ *Modalidad:* Foráneo (${selectedServiceType.toUpperCase()})%0A`;
-                }
-            }
-            if (extraHelpers > 0) {
-                message += `👥 *Cargadores extras:* ${extraHelpers}%0A`;
-            }
-            message += ` *Total Estimado (sin iva):* ${totalText}%0A%0A` +
-                ` *Teléfono:* ${currentUser.phone}`;
-                
-            const url = `https://wa.me/523122416157?text=${message}`;
-            window.open(url, '_blank');
+            document.getElementById('summaryBasePrice').innerText = `$${basePrice.toFixed(2)} MXN`;
+            latestCalculatedTotal = basePrice + serviceFee + extraPrice + helpersPrice;
+            document.getElementById('summaryTotalPrice').innerText = `$${latestCalculatedTotal.toFixed(2)} MXN`;
         }
 
         function resetCalculator() {
@@ -902,34 +1061,32 @@
             document.getElementById('distanceRange').value = 5;
             selectedOriginCoords = null;
             selectedDestCoords = null;
-            if (routeLayer) map.removeLayer(routeLayer);
-            if (markerOrigin) map.removeLayer(markerOrigin);
-            if (markerDest) map.removeLayer(markerDest);
+            if (map) {
+                if (routeLayer) map.removeLayer(routeLayer);
+                if (markerOrigin) map.removeLayer(markerOrigin);
+                if (markerDest) map.removeLayer(markerDest);
+            }
             selectVehicle('moto');
             calculateQuote();
-            showMessage('Cotizador Limpio', 'Se han borrado los datos anteriores.', 'success');
+            switchStep(1);
+            showMessage('Cotizador Limpio', 'Se han borrado los datos del envío anterior.', 'success');
         }
 
-        // MOTOR DE MAPA MEJORADO Y CON SERVIDOR ULTRA ESTABLE
+        // MOTOR DE MAPA LEAFLET
         function initMap() {
             if (map) {
                 map.invalidateSize();
                 return;
             }
-
-            // Coordenadas iniciales: Colima, México
             const colimaLat = 19.2433;
             const colimaLon = -103.7247;
-
             map = L.map('uingoMap').setView([colimaLat, colimaLon], 13);
 
-            // SERVIDOR DE MAPAS ESTÁNDAR 100% FIABLE
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
                 attribution: '© OpenStreetMap & UINGO'
             }).addTo(map);
 
-            // Arreglo de los íconos por defecto de Leaflet para que no salgan rotos
             const defaultIcon = L.icon({
                 iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
                 iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
@@ -941,7 +1098,6 @@
             });
             L.Marker.prototype.options.icon = defaultIcon;
 
-            // Clic directo en el mapa para fijar pines
             map.on('click', function(e) {
                 const lat = e.latlng.lat;
                 const lon = e.latlng.lng;
@@ -1007,60 +1163,103 @@
             );
         }
 
+        // BÚSQUEDA DE DIRECCIONES RESPETANDO POLÍTICA DE NOMINATIM (1 req/seg + caché + AbortController)
         function searchAddressSuggestions(query, type) {
             clearTimeout(searchTimeout);
             const container = document.getElementById(type === 'origin' ? 'originSuggestions' : 'destinationSuggestions');
-            if (!query || query.length < 3) {
+            const cleanQuery = query.trim();
+
+            if (cleanQuery.length < 4) {
                 container.classList.add('hidden');
                 return;
             }
+
+            // Revisar caché primero para no hacer peticiones repetidas
+            const cacheKey = cleanQuery.toLowerCase();
+            if (nominatimCache.has(cacheKey)) {
+                renderSuggestions(nominatimCache.get(cacheKey), container, type);
+                return;
+            }
+
+            // Debounce estricto de 1,050 ms (máximo 1 petición por segundo según política de Nominatim)
             searchTimeout = setTimeout(async () => {
+                if (searchAbortController) {
+                    searchAbortController.abort();
+                }
+                searchAbortController = new AbortController();
+
                 try {
-                    const searchUrl = `https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(query + ", Colima, Mexico")}`;
-                    const res = await fetch(searchUrl, { headers: { 'User-Agent': 'UINGO-App' } });
+                    const searchUrl = `https://nominatim.openstreetmap.org/search?format=json&limit=4&countrycodes=mx&q=${encodeURIComponent(cleanQuery + ", Colima, Mexico")}`;
+                    const res = await fetch(searchUrl, {
+                        signal: searchAbortController.signal,
+                        headers: {
+                            'Accept-Language': 'es'
+                        }
+                    });
+                    if (!res.ok) throw new Error('Límite de búsqueda alcanzado');
                     const data = await res.json();
-                    container.innerHTML = '';
-                    if (data && data.length > 0) {
-                        data.forEach(item => {
-                            const div = document.createElement('div');
-                            div.className = 'p-2.5 text-xs text-slate-300 hover:bg-uingo-blue/20 cursor-pointer border-b border-slate-800 truncate';
-                            div.innerHTML = `<i class="fa-solid fa-location-dot text-uingo-cyan mr-1.5"></i> ${item.display_name}`;
-                            div.onclick = () => {
-                                const lat = parseFloat(item.lat);
-                                const lon = parseFloat(item.lon);
-                                if (type === 'origin') setOriginCoords(lat, lon, item.display_name);
-                                else setDestCoords(lat, lon, item.display_name);
-                                container.classList.add('hidden');
-                                autoCalculateRoute();
-                            };
-                            container.appendChild(div);
-                        });
-                        container.classList.remove('hidden');
-                    } else {
+                    nominatimCache.set(cacheKey, data);
+                    renderSuggestions(data, container, type);
+                } catch (e) {
+                    if (e.name !== 'AbortError') {
+                        console.warn('Autocompletado no disponible temporalmente, usa el mapa:', e.message);
                         container.classList.add('hidden');
                     }
-                } catch (e) {
-                    console.error('Error suggestions:', e);
                 }
-            }, 300);
+            }, 1050);
         }
 
+        function renderSuggestions(data, container, type) {
+            container.innerHTML = '';
+            if (data && data.length > 0) {
+                data.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'p-2.5 text-xs text-slate-300 hover:bg-uingo-blue/20 cursor-pointer border-b border-slate-800 truncate';
+                    div.innerHTML = `<i class="fa-solid fa-location-dot text-uingo-cyan mr-1.5"></i> ${item.display_name}`;
+                    div.onclick = () => {
+                        const lat = parseFloat(item.lat);
+                        const lon = parseFloat(item.lon);
+                        if (type === 'origin') setOriginCoords(lat, lon, item.display_name);
+                        else setDestCoords(lat, lon, item.display_name);
+                        container.classList.add('hidden');
+                        autoCalculateRoute();
+                    };
+                    container.appendChild(div);
+                });
+                container.classList.remove('hidden');
+            } else {
+                container.classList.add('hidden');
+            }
+        }
+
+        // CÁLCULO DE RUTA CON TIMEOUT DE 3.5s Y RESPALDO HAVERSINE INMEDIATO
         async function autoCalculateRoute() {
             if (!selectedOriginCoords || !selectedDestCoords) return;
             let distanceKm = 0;
+            const noticeEl = document.getElementById('routeSourceNotice');
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 3500);
+
             try {
                 const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${selectedOriginCoords.lon},${selectedOriginCoords.lat};${selectedDestCoords.lon},${selectedDestCoords.lat}?overview=full&geometries=geojson`;
-                const res = await fetch(osrmUrl);
+                const res = await fetch(osrmUrl, { signal: controller.signal });
+                clearTimeout(timeoutId);
+
+                if (!res.ok) throw new Error('OSRM no disponible');
                 const data = await res.json();
+
                 if (data.routes && data.routes.length > 0) {
                     distanceKm = Math.max(1, Math.round(data.routes[0].distance / 1000));
                     if (routeLayer) map.removeLayer(routeLayer);
                     routeLayer = L.geoJSON(data.routes[0].geometry, { style: { color: '#0bb9fe', weight: 4 } }).addTo(map);
                     map.fitBounds(routeLayer.getBounds(), { padding: [30, 30] });
+                    if (noticeEl) noticeEl.innerText = 'Ruta calculada por calles';
                 } else {
-                    throw new Error("No OSRM route found");
+                    throw new Error("Sin ruta OSRM");
                 }
             } catch (err) {
+                clearTimeout(timeoutId);
                 distanceKm = calculateHaversineDistance(
                     selectedOriginCoords.lat, selectedOriginCoords.lon,
                     selectedDestCoords.lat, selectedDestCoords.lon
@@ -1071,7 +1270,9 @@
                     [selectedDestCoords.lat, selectedDestCoords.lon]
                 ], { color: '#0bb9fe', weight: 4, dashArray: '5, 10' }).addTo(map);
                 map.fitBounds(routeLayer.getBounds(), { padding: [30, 30] });
+                if (noticeEl) noticeEl.innerText = 'Distancia vial estimada (puedes ajustarla)';
             }
+
             document.getElementById('distanceRange').value = distanceKm;
             calculateQuote();
         }
@@ -1090,8 +1291,17 @@
         function showMessage(title, message, type = 'success') {
             const modal = document.getElementById('messageModal');
             const modalBox = document.getElementById('modalBox');
+            const iconBox = document.getElementById('modalIcon');
             document.getElementById('modalTitle').innerText = title;
             document.getElementById('modalMessage').innerText = message;
+
+            if (type === 'error') {
+                iconBox.className = 'w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center justify-center mx-auto mb-2 text-lg';
+                iconBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            } else {
+                iconBox.className = 'w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center mx-auto mb-2 text-lg';
+                iconBox.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+            }
             
             modal.classList.remove('hidden');
             setTimeout(() => {
