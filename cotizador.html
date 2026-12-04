@@ -75,13 +75,19 @@
             border-radius: 1rem;
             cursor: crosshair !important;
             background-color: #0f172a !important;
+            z-index: 10 !important;
+        }
+        .leaflet-pane,
+        .leaflet-top,
+        .leaflet-bottom {
+            z-index: 10 !important;
         }
     </style>
 </head>
 <body class="bg-slate-950 font-sans text-slate-100 antialiased min-h-full flex flex-col justify-between selection:bg-uingo-blue selection:text-white">
 
     <!-- Header Navbar -->
-    <header class="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-30 shadow-lg backdrop-blur-md">
+    <header class="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-[1100] shadow-lg backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center space-x-3 cursor-pointer group" onclick="switchStep(1)">
                 <div class="bg-uingo-blue text-white font-black text-xl px-3 py-1.5 rounded-xl tracking-wider shadow-md group-hover:bg-uingo-bright transition-all flex items-center gap-2">
@@ -112,7 +118,7 @@
     </header>
 
     <!-- Stepper Nav (Anónimo desde el inicio) -->
-    <div id="stepperNav" class="bg-slate-900/80 border-b border-slate-800 py-2.5 sticky top-16 z-20 backdrop-blur-sm">
+    <div id="stepperNav" class="bg-slate-900/80 border-b border-slate-800 py-2.5 sticky top-16 z-[1050] backdrop-blur-sm">
         <div class="max-w-2xl mx-auto px-4 flex justify-between items-center text-xs">
             <button onclick="switchStep(1)" id="stepBtn1" class="flex items-center gap-1.5 font-bold text-uingo-cyan">
                 <span class="w-5 h-5 rounded-full bg-uingo-blue text-white flex items-center justify-center text-[10px]">1</span>
@@ -326,7 +332,7 @@
                                 <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-emerald-400"><i class="fa-solid fa-location-dot text-xs"></i></span>
                                 <input type="text" id="originInput" autocomplete="off" placeholder="Escribe calle/colonia o toca el mapa..." oninput="searchAddressSuggestions(this.value, 'origin')" class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white outline-none focus:ring-2 focus:ring-uingo-cyan">
                             </div>
-                            <div id="originSuggestions" class="absolute left-0 right-0 z-50 mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl max-h-48 overflow-y-auto hidden"></div>
+                            <div id="originSuggestions" class="absolute left-0 right-0 z-30 mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl max-h-48 overflow-y-auto hidden"></div>
                         </div>
 
                         <div class="relative">
@@ -340,7 +346,7 @@
                                 <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-rose-400"><i class="fa-solid fa-flag-checkered text-xs"></i></span>
                                 <input type="text" id="destinationInput" autocomplete="off" placeholder="Escribe calle/colonia o toca el mapa..." oninput="searchAddressSuggestions(this.value, 'destination')" class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white outline-none focus:ring-2 focus:ring-uingo-cyan">
                             </div>
-                            <div id="destinationSuggestions" class="absolute left-0 right-0 z-50 mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl max-h-48 overflow-y-auto hidden"></div>
+                            <div id="destinationSuggestions" class="absolute left-0 right-0 z-30 mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl max-h-48 overflow-y-auto hidden"></div>
                         </div>
                     </div>
 
@@ -438,7 +444,7 @@
                         </div>
                     </div>
 
-                    <!-- Botón directo WhatsApp (abre registro si no hay datos o guarda y manda directo) -->
+                    <!-- Botón directo WhatsApp -->
                     <button type="button" id="btnRequestQuote" onclick="handleRequestButtonClick()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 px-4 rounded-xl shadow-lg transition flex items-center justify-center space-x-2 text-xs">
                         <i class="fa-brands fa-whatsapp text-base"></i>
                         <span>Pedir Servicio por WhatsApp</span>
@@ -452,9 +458,9 @@
         </div>
     </main>
 
-    <!-- MODAL DE CONTACTO AL SOLICITAR EL SERVICIO (SOLO SE PIDE AQUÍ) -->
-    <div id="contactModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200">
-        <div class="bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-800 relative">
+    <!-- MODAL DE CONTACTO AL SOLICITAR EL SERVICIO -->
+    <div id="contactModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[2000] flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200">
+        <div class="bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-800 relative z-[2010]">
             <button type="button" onclick="closeContactModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white text-sm">
                 <i class="fa-solid fa-xmark"></i>
             </button>
@@ -507,8 +513,8 @@
     </div>
 
     <!-- Modal de Alerta Sencillo -->
-    <div id="messageModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-200">
-        <div class="bg-slate-900 rounded-2xl max-w-xs w-full p-5 shadow-2xl border border-slate-800 text-center" id="modalBox">
+    <div id="messageModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[2100] flex items-center justify-center hidden opacity-0 transition-opacity duration-200">
+        <div class="bg-slate-900 rounded-2xl max-w-xs w-full p-5 shadow-2xl border border-slate-800 text-center relative z-[2110]" id="modalBox">
             <div id="modalIcon" class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center mx-auto mb-2 text-lg">
                 <i class="fa-solid fa-circle-check"></i>
             </div>
@@ -527,7 +533,6 @@
 
     <!-- LÓGICA JAVASCRIPT -->
     <script>
-        // ESTADO GLOBAL DE LA APP
         let currentUser = null;
         let selectedVehicle = 'moto';
         let selectedCoverage = null; 
@@ -537,7 +542,6 @@
         let selectedTime = null;
         let latestCalculatedTotal = 56;
 
-        // Geolocalización y Pines de Mapa
         let selectedOriginCoords = null;
         let selectedDestCoords = null;
         let pinMode = null;
@@ -546,12 +550,10 @@
         let markerDest = null;
         let routeLayer = null;
 
-        // Control de peticiones y caché para Nominatim (evita bloqueos por política de uso)
         let searchTimeout = null;
         let searchAbortController = null;
         const nominatimCache = new Map();
 
-        // TARIFAS OFICIALES DE UINGO
         const fleetRules = {
             moto: { name: 'Motocicleta', basePrice: 56, baseKm: 7, extraKmRate: 5.5, allowsHelpers: false },
             carro: { name: 'Automóvil', basePrice: 86, baseKm: 7, extraKmRate: 13.5, allowsHelpers: false },
@@ -584,7 +586,6 @@
                     localStorage.removeItem('uingo_user_profile');
                 }
             }
-            // Siempre inicia directo en el cotizador (Paso 1) sin bloquear con registro
             switchStep(1);
             selectVehicle('moto');
         };
@@ -670,7 +671,6 @@
             showMessage('Datos Borrados', 'Se eliminaron tus datos guardados de este navegador.', 'success');
         }
 
-        // Normaliza el teléfono a sus últimos 10 dígitos para evitar duplicados por +52 o espacios
         function normalizePhone(rawPhone) {
             const digits = rawPhone.replace(/\D/g, '');
             return digits.length > 10 ? digits.slice(-10) : digits;
@@ -697,16 +697,9 @@
             return true;
         }
 
-        // Al pulsar "Pedir Servicio por WhatsApp"
         function handleRequestButtonClick() {
             if (!validateQuoteBeforeRequest()) return;
-
-            if (currentUser && currentUser.phone) {
-                // Si ya tenemos sus datos en localStorage, abrimos el modal prellenado para confirmar o guardar directo
-                openContactModal();
-            } else {
-                openContactModal();
-            }
+            openContactModal();
         }
 
         function openContactModal() {
@@ -721,7 +714,6 @@
             setTimeout(() => modal.classList.add('hidden'), 200);
         }
 
-        // GUARDA EN SUPABASE (UPSERT CLIENTE + INSERT COTIZACIÓN) Y ABRE WHATSAPP
         async function saveAndSubmitOrder(e) {
             e.preventDefault();
             const btn = document.getElementById('btnSubmitOrder');
@@ -742,7 +734,6 @@
             }
 
             try {
-                // 1. UPSERT EN 'clientes' POR TELÉFONO (Evita duplicados)
                 const { error: clientError } = await _supabase
                     .from('clientes')
                     .upsert(
@@ -760,7 +751,6 @@
                     throw new Error(`No se pudo registrar el cliente: ${clientError.message}`);
                 }
 
-                // 2. PREPARAR DATOS DE LA COTIZACIÓN PARA GUARDAR HISTORIAL Y DEMANDA
                 const cargo = document.getElementById('cargoDetails').value.trim();
                 const origin = document.getElementById('originInput').value.trim() || 'No especificado';
                 const destination = document.getElementById('destinationInput').value.trim() || 'No especificado';
@@ -793,7 +783,6 @@
                     estado: 'solicitado_whatsapp'
                 };
 
-                // 3. INSERTAR EN 'cotizaciones'
                 const { error: quoteError } = await _supabase
                     .from('cotizaciones')
                     .insert([quotePayload]);
@@ -803,14 +792,12 @@
                     throw new Error(`No se pudo guardar la cotización: ${quoteError.message}`);
                 }
 
-                // 4. GUARDAR PERFIL EN LOCALSTORAGE Y ACTUALIZAR UI
                 const userData = { name, email: email || 'No especificado', phone: cleanPhone, userType };
                 localStorage.setItem('uingo_user_profile', JSON.stringify(userData));
                 currentUser = userData;
                 displayUserBadge();
                 closeContactModal();
 
-                // 5. ABRIR WHATSAPP CON EL RESUMEN COMPLETO
                 openWhatsAppWithQuote(userData, quotePayload);
 
             } catch (err) {
@@ -1040,7 +1027,6 @@
                     helpRow.classList.add('hidden');
                 }
             } else {
-                // Camioneta/Camión sin modalidad aún seleccionada: mostrar tarifa base referencial
                 basePrice = rule.localRatePer30Min;
                 document.getElementById('summaryBaseLabel').innerText = 'Tarifa inicial desde:';
                 covRow.classList.add('hidden');
@@ -1072,7 +1058,6 @@
             showMessage('Cotizador Limpio', 'Se han borrado los datos del envío anterior.', 'success');
         }
 
-        // MOTOR DE MAPA LEAFLET
         function initMap() {
             if (map) {
                 map.invalidateSize();
@@ -1163,7 +1148,6 @@
             );
         }
 
-        // BÚSQUEDA DE DIRECCIONES RESPETANDO POLÍTICA DE NOMINATIM (1 req/seg + caché + AbortController)
         function searchAddressSuggestions(query, type) {
             clearTimeout(searchTimeout);
             const container = document.getElementById(type === 'origin' ? 'originSuggestions' : 'destinationSuggestions');
@@ -1174,14 +1158,12 @@
                 return;
             }
 
-            // Revisar caché primero para no hacer peticiones repetidas
             const cacheKey = cleanQuery.toLowerCase();
             if (nominatimCache.has(cacheKey)) {
                 renderSuggestions(nominatimCache.get(cacheKey), container, type);
                 return;
             }
 
-            // Debounce estricto de 1,050 ms (máximo 1 petición por segundo según política de Nominatim)
             searchTimeout = setTimeout(async () => {
                 if (searchAbortController) {
                     searchAbortController.abort();
@@ -1232,7 +1214,6 @@
             }
         }
 
-        // CÁLCULO DE RUTA CON TIMEOUT DE 3.5s Y RESPALDO HAVERSINE INMEDIATO
         async function autoCalculateRoute() {
             if (!selectedOriginCoords || !selectedDestCoords) return;
             let distanceKm = 0;
@@ -1318,5 +1299,3 @@
     </script>
 </body>
 </html>
-
-
